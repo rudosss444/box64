@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brat Generator - Offline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8ACE00 0%, #6fa800 100%);
+            padding: 32px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 900;
+            text-transform: lowercase;
+            letter-spacing: -2px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            padding: 32px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-group input[type="text"],
+        .control-group textarea {
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s;
+            resize: vertical;
+        }
+
+        .control-group input[type="text"]:focus,
+        .control-group textarea:focus {
+            outline: none;
+            border-color: #8ACE00;
+            box-shadow: 0 0 0 3px rgba(138, 206, 0, 0.1);
+        }
+
+        .control-group textarea {
+            min-height: 100px;
+            font-weight: 600;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #8ACE00;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 8px rgba(138, 206, 0, 0.1);
+        }
+
+        .control-group input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #8ACE00;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .control-group input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 8px rgba(138, 206, 0, 0.1);
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .color-picker-wrapper input[type="color"] {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-picker-wrapper input[type="color"]:hover {
+            border-color: #8ACE00;
+            transform: scale(1.05);
+        }
+
+        .color-picker-wrapper input[type="text"] {
+            flex: 1;
+        }
+
+        .slider-value {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .slider-value span {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .slider-value .value {
+            font-weight: 700;
+            color: #8ACE00;
+            font-size: 16px;
+        }
+
+        .preview-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .preview-container {
+            background: #f9fafb;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            border: 2px dashed #e5e7eb;
+        }
+
+        .preview {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-text {
+            font-size: 48px;
+            font-weight: 900;
+            text-transform: lowercase;
+            text-align: center;
+            word-wrap: break-word;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #8ACE00 0%, #6fa800 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(138, 206, 0, 0.3);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(138, 206, 0, 0.4);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .preset-colors {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .preset-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .preset-color:hover {
+            transform: scale(1.1);
+            border-color: #374151;
+        }
+
+        @media (max-width: 968px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 36px;
+            }
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>brat generator</h1>
+            <p>Create your own brat-style graphics • Fully offline • 4K quality</p>
+        </div>
+
+        <div class="content">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="text-input">Your Text</label>
+                    <textarea id="text-input" placeholder="Type your text here...">brat</textarea>
+                </div>
+
+                <div class="control-group">
+                    <label for="blur-slider">Blur Level</label>
+                    <input type="range" id="blur-slider" min="0" max="20" value="0" step="0.5">
+                    <div class="slider-value">
+                        <span>No Blur</span>
+                        <span class="value"><span id="blur-value">0</span>px</span>
+                        <span>Max Blur</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="bg-color">Background Color</label>
+                    <div class="color-picker-wrapper">
+                        <input type="color" id="bg-color" value="#8ACE00">
+                        <input type="text" id="bg-color-text" value="#8ACE00" placeholder="#8ACE00">
+                    </div>
+                    <div class="preset-colors">
+                        <div class="preset-color" style="background: #8ACE00;" data-color="#8ACE00" data-target="bg"></div>
+                        <div class="preset-color" style="background: #000000;" data-color="#000000" data-target="bg"></div>
+                        <div class="preset-color" style="background: #FF6B9D;" data-color="#FF6B9D" data-target="bg"></div>
+                        <div class="preset-color" style="background: #C084FC;" data-color="#C084FC" data-target="bg"></div>
+                        <div class="preset-color" style="background: #60A5FA;" data-color="#60A5FA" data-target="bg"></div>
+                        <div class="preset-color" style="background: #FFFFFF;" data-color="#FFFFFF" data-target="bg"></div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="text-color">Text Color</label>
+                    <div class="color-picker-wrapper">
+                        <input type="color" id="text-color" value="#000000">
+                        <input type="text" id="text-color-text" value="#000000" placeholder="#000000">
+                    </div>
+                    <div class="preset-colors">
+                        <div class="preset-color" style="background: #000000;" data-color="#000000" data-target="text"></div>
+                        <div class="preset-color" style="background: #FFFFFF;" data-color="#FFFFFF" data-target="text"></div>
+                        <div class="preset-color" style="background: #8ACE00;" data-color="#8ACE00" data-target="text"></div>
+                        <div class="preset-color" style="background: #FF6B9D;" data-color="#FF6B9D" data-target="text"></div>
+                        <div class="preset-color" style="background: #C084FC;" data-color="#C084FC" data-target="text"></div>
+                        <div class="preset-color" style="background: #FCD34D;" data-color="#FCD34D" data-target="text"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <div class="preview-container">
+                    <div class="preview" id="preview">
+                        <div class="preview-text" id="preview-text">brat</div>
+                    </div>
+                </div>
+                <button class="download-btn" id="download-btn">Download 4K PNG (1:1)</button>
+                <p class="info-text" style="text-align: center;">Downloads as 4000x4000px high-quality PNG</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const textInput = document.getElementById('text-input');
+        const blurSlider = document.getElementById('blur-slider');
+        const blurValue = document.getElementById('blur-value');
+        const bgColorPicker = document.getElementById('bg-color');
+        const bgColorText = document.getElementById('bg-color-text');
+        const textColorPicker = document.getElementById('text-color');
+        const textColorText = document.getElementById('text-color-text');
+        const preview = document.getElementById('preview');
+        const previewText = document.getElementById('preview-text');
+        const downloadBtn = document.getElementById('download-btn');
+        const presetColors = document.querySelectorAll('.preset-color');
+
+        function updatePreview() {
+            const text = textInput.value || 'brat';
+            const blur = blurSlider.value;
+            const bgColor = bgColorPicker.value;
+            const textColor = textColorPicker.value;
+
+            previewText.textContent = text;
+            preview.style.backgroundColor = bgColor;
+            previewText.style.color = textColor;
+            
+            if (blur > 0) {
+                previewText.style.filter = `blur(${blur}px)`;
+            } else {
+                previewText.style.filter = 'none';
+            }
+
+            blurValue.textContent = blur;
+        }
+
+        textInput.addEventListener('input', updatePreview);
+        blurSlider.addEventListener('input', updatePreview);
+
+        bgColorPicker.addEventListener('input', (e) => {
+            bgColorText.value = e.target.value.toUpperCase();
+            updatePreview();
+        });
+
+        bgColorText.addEventListener('input', (e) => {
+            const color = e.target.value;
+            if (/^#[0-9A-F]{6}$/i.test(color)) {
+                bgColorPicker.value = color;
+                updatePreview();
+            }
+        });
+
+        textColorPicker.addEventListener('input', (e) => {
+            textColorText.value = e.target.value.toUpperCase();
+            updatePreview();
+        });
+
+        textColorText.addEventListener('input', (e) => {
+            const color = e.target.value;
+            if (/^#[0-9A-F]{6}$/i.test(color)) {
+                textColorPicker.value = color;
+                updatePreview();
+            }
+        });
+
+        presetColors.forEach(preset => {
+            preset.addEventListener('click', () => {
+                const color = preset.dataset.color;
+                const target = preset.dataset.target;
+
+                if (target === 'bg') {
+                    bgColorPicker.value = color;
+                    bgColorText.value = color;
+                } else {
+                    textColorPicker.value = color;
+                    textColorText.value = color;
+                }
+                updatePreview();
+            });
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const size = 4000;
+            
+            canvas.width = size;
+            canvas.height = size;
+
+            const text = textInput.value || 'brat';
+            const blur = parseFloat(blurSlider.value);
+            const bgColor = bgColorPicker.value;
+            const textColor = textColorPicker.value;
+
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, size, size);
+
+            if (blur > 0) {
+                ctx.filter = `blur(${blur * 10}px)`;
+            }
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            let fontSize = 400;
+            ctx.font = `900 ${fontSize}px Arial, sans-serif`;
+            
+            const maxWidth = size * 0.85;
+            let textWidth = ctx.measureText(text).width;
+            
+            while (textWidth > maxWidth && fontSize > 50) {
+                fontSize -= 10;
+                ctx.font = `900 ${fontSize}px Arial, sans-serif`;
+                textWidth = ctx.measureText(text).width;
+            }
+
+            const words = text.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                const testLine = currentLine + ' ' + words[i];
+                const testWidth = ctx.measureText(testLine).width;
+                
+                if (testWidth > maxWidth) {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            lines.push(currentLine);
+
+            const lineHeight = fontSize * 1.1;
+            const totalHeight = lines.length * lineHeight;
+            const startY = (size - totalHeight) / 2 + lineHeight / 2;
+
+            lines.forEach((line, index) => {
+                const y = startY + (index * lineHeight);
+                ctx.fillText(line.toLowerCase(), size / 2, y);
+            });
+
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `brat-${Date.now()}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 'image/png');
+        });
+
+        updatePreview();
+    </script>
+</body>
+</html>
