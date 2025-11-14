@@ -214,6 +214,7 @@
         }
 
         .preview-text {
+            font-family: "Arial Narrow", Arial, sans-serif;
             font-size: 48px;
             font-weight: 900;
             text-transform: lowercase;
@@ -458,14 +459,14 @@
             ctx.textBaseline = 'middle';
             
             let fontSize = 400;
-            ctx.font = `900 ${fontSize}px Arial, sans-serif`;
+            ctx.font = `900 ${fontSize}px "Arial Narrow", Arial, sans-serif`;
             
             const maxWidth = size * 0.85;
             let textWidth = ctx.measureText(text).width;
             
             while (textWidth > maxWidth && fontSize > 50) {
                 fontSize -= 10;
-                ctx.font = `900 ${fontSize}px Arial, sans-serif`;
+                ctx.font = `900 ${fontSize}px "Arial Narrow", Arial, sans-serif`;
                 textWidth = ctx.measureText(text).width;
             }
 
